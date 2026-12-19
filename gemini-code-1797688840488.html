@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guessing Game — Démo &amp; Documentation</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    h1 { margin: 0 0 0.5rem; font-size: 1.75rem; }
+    h2 { margin: 0 0 0.75rem; font-size: 1.15rem; color: var(--accent); }
+    p { margin: 0 0 0.75rem; color: var(--muted); }
+    pre {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      color: #e2e8f0;
+      margin: 0.5rem 0 0;
+    }
+    .row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+    input[type="number"] {
+      flex: 1 1 180px;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1120;
+      color: var(--text);
+      font-size: 1rem;
+    }
+    button {
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      border: 0;
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    #feedback {
+      margin-top: 0.9rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="card">
+      <h1>Guessing Game</h1>
+      <p>
+        Projet d'origine en Bash + Makefile : devinez le nombre de fichiers du répertoire courant
+        (<code>ls -1 | wc -l</code>).
+      </p>
+      <pre><code>make &amp;&amp; bash guessinggame.sh</code></pre>
+      <p style="margin-top: 0.9rem; margin-bottom: 0;">
+        <a href="https://github.com/barrihani6/guessinggame" target="_blank" rel="noopener noreferrer">
+          Voir le dépôt sur GitHub
+        </a>
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Version interactive (aperçu web)</h2>
+      <p>
+        Simulation locale (nombre cible aléatoire entre 1 et 20, puisque le navigateur n'exécute pas
+        <code>guessinggame.sh</code>).
+      </p>
+      <form id="guess-form" class="row">
+        <input
+          id="guess-input"
+          type="number"
+          min="0"
+          step="1"
+          placeholder="Votre estimation..."
+          required
+        />
+        <button type="submit">Valider</button>
+        <button type="button" id="reset-btn" class="secondary">Relancer</button>
+      </form>
+      <div id="feedback" aria-live="polite">Entrez un entier et validez.</div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("guess-form");
+    const input = document.getElementById("guess-input");
+    const feedback = document.getElementById("feedback");
+    const resetBtn = document.getElementById("reset-btn");
+
+    let target = pickTarget();
+    let attempts = 0;
+
+    function pickTarget() {
+      return Math.floor(Math.random() * 20) + 1;
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const raw = input.value.trim();
+      if (!/^\d+$/.test(raw)) {
+        feedback.textContent = "Please enter a whole number.";
+        return;
+      }
+      const guess = Number(raw);
+      attempts += 1;
+
+      if (guess < target) {
+        feedback.textContent = "Too low! Try again.";
+      } else if (guess > target) {
+        feedback.textContent = "Too high! Try again.";
+      } else {
+        feedback.textContent = `Congratulations! You guessed it in ${attempts} attempt(s). Target: ${target}.`;
+      }
+      input.select();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      target = pickTarget();
+      attempts = 0;
+      input.value = "";
+      feedback.textContent = "Nouvelle partie lancée. Entrez un entier.";
+      input.focus();
+    });
+  </script>
+</body>
+</html>
