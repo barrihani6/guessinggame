@@ -6,8 +6,8 @@
 all: README.md
 
 README.md:
-	@echo "Building README.md..."
-	@printf '# Guessing Game\n\n' > README.md
+	@printf -- '---\n---\n\n' > README.md
+	@printf '# Guessing Game\n\n' >> README.md
 	@printf 'A small Bash game where you try to guess how many files are in the current directory.\n\n' >> README.md
 	@printf 'To play, run this command in a terminal:\n\n' >> README.md
 	@printf '    bash guessinggame.sh\n\n' >> README.md
